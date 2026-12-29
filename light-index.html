@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Create beautiful personalized storybooks, animated movies, comics and more with ekiddy — starring your child's photo, name and imagination.">
+<link rel="icon" href="data:,">
+<title>ekiddy — Where Every Child Becomes the Hero of Their Own Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --navy:#0b2e52;--navy2:#123f6e;--ink:#24344d;--muted:#5b6b82;
+ --orange:#f26a1b;--orange2:#ff8a3d;--teal:#0e9aa7;--teal-d:#0b7d8c;
+ --sky:#eaf4fc;--sky2:#dceefb;--line:#dbe7f2;--gold:#f5a623;
+ --shadow:0 18px 40px -18px rgba(11,46,82,.28);
+ --shadow-sm:0 10px 26px -14px rgba(11,46,82,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,.serif{font-family:"Fraunces",Georgia,serif;color:var(--navy);font-weight:700;line-height:1.12;margin:0}
+p{margin:0;line-height:1.62}
+.wrap{width:min(1240px,100% - 44px);margin-inline:auto;position:relative}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:13px 30px;border-radius:999px;
+ font-family:"Nunito",sans-serif;font-weight:900;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;text-align:center;
+ transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn-orange{background:linear-gradient(180deg,var(--orange2),var(--orange));color:#fff;
+ box-shadow:0 12px 26px -10px rgba(242,106,27,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-orange:hover{transform:translateY(-2px);box-shadow:0 18px 32px -10px rgba(242,106,27,.7)}
+.btn-outline{background:#fff;color:var(--navy);border-color:#b9cddd;box-shadow:var(--shadow-sm)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-2px)}
+.btn-outline .play{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:.62rem;padding-left:2px;flex:none}
+.reveal{opacity:1;transform:none}
+.reveal.in{animation:rise .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{transform:translateY(18px)}to{transform:none}}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+ border-bottom:1px solid rgba(219,231,242,.8);transition:box-shadow .25s}
+header.scrolled{box-shadow:0 14px 34px -20px rgba(11,46,82,.35)}
+.nav-inner{display:flex;align-items:center;gap:30px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:900;font-size:1.85rem;color:var(--navy);letter-spacing:-.02em;line-height:1}
+.logo svg{width:44px;height:34px;flex:none}
+.logo sup{font-size:.55rem;font-weight:800;color:var(--muted);margin-left:-4px}
+.nav-links{display:flex;align-items:center;gap:32px;margin-inline:auto}
+.nav-links>a,.drop>button{color:var(--navy);text-decoration:none;font-weight:800;font-size:.99rem;padding:10px 2px;
+ background:none;border:0;font-family:inherit;cursor:pointer}
+.nav-links>a:hover,.drop>button:hover{color:var(--orange)}
+.drop{position:relative}
+.drop-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,6px);min-width:220px;background:#fff;
+ border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px;opacity:0;visibility:hidden;pointer-events:none;transition:.2s}
+.drop:hover .drop-menu,.drop:focus-within .drop-menu,.drop.open .drop-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.drop-menu a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;text-decoration:none;font-weight:800;color:var(--navy);font-size:.95rem}
+.drop-menu a:hover{background:var(--sky)}
+.drop-menu .dic{width:34px;height:34px;border-radius:10px;background:var(--sky);display:grid;place-items:center;font-size:1rem;flex:none}
+.nav-actions{display:flex;align-items:center;gap:13px}
+.nav-actions .btn{min-height:46px;padding:10px 26px;font-size:.96rem;white-space:nowrap}
+.burger{display:none;width:47px;height:47px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-size:1.25rem;cursor:pointer;margin-left:auto}
+.mobile-menu{display:none;padding:6px 22px 20px;background:#fff;border-top:1px solid var(--line)}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;color:var(--navy);text-decoration:none;font-weight:800;padding:14px 4px;border-bottom:1px solid var(--line)}
+.mobile-menu a:last-child{border-bottom:0;color:var(--orange)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:
+ radial-gradient(760px 420px at 88% -6%,rgba(255,196,140,.5),transparent 62%),
+ radial-gradient(680px 460px at -8% 30%,rgba(150,205,240,.55),transparent 64%),
+ linear-gradient(180deg,#eef7fe 0%,#e3f1fb 52%,#f4fafd 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:74px;pointer-events:none;
+ background:radial-gradient(58% 120% at 18% 118%,#fff 62%,transparent 63%),
+            radial-gradient(52% 130% at 62% 122%,#fff 62%,transparent 63%),
+            radial-gradient(46% 120% at 94% 118%,#fff 62%,transparent 63%)}
+.hero-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:36px;align-items:center;padding:52px 0 96px}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid #cfe4f4;color:var(--teal-d);
+ padding:8px 17px;border-radius:999px;font-weight:900;font-size:.86rem;box-shadow:var(--shadow-sm)}
+.badge .spark{color:var(--orange)}
+.hero h1{font-size:clamp(2.55rem,4.9vw,4.15rem);margin:22px 0 20px;letter-spacing:-.01em}
+.hero h1 .orange{color:var(--orange);font-style:italic}
+.hero .lede{font-size:clamp(1.04rem,1.5vw,1.18rem);color:#3d4f68;font-weight:600;max-width:520px}
+.hero-ctas{display:flex;gap:15px;flex-wrap:wrap;margin:32px 0 38px}
+.trust{display:flex;gap:16px 22px;flex-wrap:wrap}
+.trust span{display:flex;align-items:center;gap:11px;font-weight:900;color:var(--navy);font-size:.94rem;line-height:1.3;max-width:152px}
+.trust .tic{width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.9);border:1px solid #d3e7f4;
+ display:grid;place-items:center;color:var(--teal);box-shadow:var(--shadow-sm)}
+.trust .tic svg{width:23px;height:23px}
+.hero-art{position:relative}
+.hero-art img{width:100%;height:min(590px,58vw);min-height:420px;object-fit:cover;object-position:50% 42%;
+ border-radius:34px;box-shadow:0 34px 64px -28px rgba(11,46,82,.45);border:4px solid rgba(255,255,255,.9)}
+.hero-chip{position:absolute;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);
+ color:var(--navy);font-weight:900;font-size:.9rem;padding:11px 18px;border-radius:999px;box-shadow:var(--shadow)}
+.hero-chip .dot{width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(242,106,27,.22)}
+
+/* ---------- section headings ---------- */
+.sec-head{text-align:center;position:relative;margin-bottom:40px}
+.sec-head h2{font-size:clamp(2rem,4vw,2.85rem);display:inline-flex;align-items:center;gap:22px}
+.sec-head h2::before,.sec-head h2::after{content:"";width:64px;height:3px;border-radius:3px;
+ background:linear-gradient(90deg,transparent,var(--orange))}
+.sec-head h2::after{background:linear-gradient(90deg,var(--orange),transparent)}
+.sec-head p{color:var(--muted);font-weight:600;font-size:1.05rem;margin-top:10px}
+.explore-all{position:absolute;right:0;top:16px;color:var(--orange);font-weight:900;text-decoration:none;font-size:.98rem;white-space:nowrap}
+.explore-all:hover{text-decoration:underline}
+
+/* ---------- featured storybooks carousel ---------- */
+.stories{padding:26px 0 66px}
+.carousel{position:relative;padding:0 58px}
+.car-viewport{overflow-x:auto;overflow-y:hidden;border-radius:6px;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.car-viewport::-webkit-scrollbar{display:none}
+.car-track{display:flex;gap:20px}
+.cover{flex:0 0 calc((100% - 100px)/6);border:0;padding:0;background:none;cursor:pointer;text-align:center;font:inherit;scroll-snap-align:start}
+.cover .book{position:relative;border-radius:10px 16px 16px 10px;overflow:hidden;box-shadow:0 20px 34px -16px rgba(11,46,82,.5);
+ transition:transform .25s ease,box-shadow .25s ease}
+.cover .book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;
+ background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.16) 55%,transparent)}
+.cover img{width:100%;aspect-ratio:3/4.35;object-fit:cover}
+.cover .watch{position:absolute;inset:auto 0 0 0;z-index:3;padding:34px 4px 12px;color:#fff;font-weight:900;font-size:.8rem;white-space:nowrap;
+ background:linear-gradient(180deg,transparent,rgba(6,32,58,.88));opacity:0;transition:opacity .22s}
+.cover:hover .book,.cover:focus-visible .book{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 30px 44px -16px rgba(11,46,82,.55)}
+.cover:hover .watch,.cover:focus-visible .watch{opacity:1}
+.cover .cap{display:block;margin-top:13px;font-weight:900;color:var(--navy);font-size:.94rem;line-height:1.25}
+.car-btn{position:absolute;top:38%;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
+ color:var(--navy);font-size:1.25rem;cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow-sm);z-index:4;
+ transition:background .18s,color .18s,transform .18s,opacity .18s}
+.car-btn:hover:not(:disabled){background:var(--orange);border-color:var(--orange);color:#fff;transform:scale(1.07)}
+.car-btn:disabled{opacity:.35;cursor:default}
+.car-btn.prev{left:0}.car-btn.next{right:0}
+.car-dots{display:flex;justify-content:center;gap:8px;margin-top:26px}
+.car-dots button{width:10px;height:10px;border-radius:50%;border:0;background:#c8dcee;cursor:pointer;padding:0;transition:.2s}
+.car-dots button.on{background:var(--orange);width:28px;border-radius:6px}
+.stories-note{text-align:center;color:var(--muted);font-weight:700;font-size:.93rem;margin-top:16px}
+
+/* ---------- formats band ---------- */
+.formats{background:linear-gradient(180deg,var(--sky2),var(--sky));padding:58px 0 64px;position:relative;overflow:hidden}
+.formats::before{content:"";position:absolute;left:0;right:0;top:-1px;height:52px;
+ background:radial-gradient(56% 130% at 16% -30%,#fff 62%,transparent 63%),
+            radial-gradient(52% 140% at 60% -36%,#fff 62%,transparent 63%),
+            radial-gradient(48% 130% at 94% -30%,#fff 62%,transparent 63%)}
+.formats-grid{display:grid;grid-template-columns:.62fr 1.9fr;gap:44px;align-items:center;position:relative}
+.formats h2{font-size:clamp(2rem,3.6vw,2.75rem);margin-bottom:16px}
+.formats .sub{color:#41556f;font-weight:600;font-size:1.05rem;max-width:340px}
+.format-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:15px}
+.format-card{background:#fff;border-radius:20px;padding:24px 10px 20px;text-align:center;text-decoration:none;
+ box-shadow:var(--shadow-sm);border:1px solid rgba(255,255,255,.9);transition:transform .22s,box-shadow .22s}
+.format-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.format-card .fic{height:56px;display:grid;place-items:center;margin-bottom:12px}
+.format-card .fic svg{width:52px;height:52px}
+.format-card b{color:var(--navy);font-size:.93rem;line-height:1.3;display:block}
+
+/* ---------- how it works ---------- */
+.how{padding:70px 0 66px}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:18px;align-items:stretch}
+.step{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:30px 28px 28px 96px;
+ box-shadow:var(--shadow-sm);transition:transform .22s,box-shadow .22s}
+.step:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.step .num{position:absolute;top:-15px;left:26px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,var(--orange2),var(--orange));
+ color:#fff;font-weight:900;display:grid;place-items:center;box-shadow:0 8px 18px -6px rgba(242,106,27,.7);z-index:2}
+.step .sic{position:absolute;left:24px;top:34px;width:56px;height:56px;border-radius:17px;background:var(--sky);
+ display:grid;place-items:center}
+.step .sic svg{width:34px;height:34px}
+.step h3{font-size:1.32rem;margin-bottom:8px}
+.step p{color:var(--muted);font-weight:600;font-size:.97rem}
+.step-arrow{align-self:center;color:var(--navy);font-size:1.7rem;font-weight:900}
+
+/* ---------- family band ---------- */
+.family{padding:6px 0 70px}
+.family-band{background:linear-gradient(100deg,#e8f3fb,#f2f8fd 55%,#eaf4fc);border:1px solid #d8eaf7;border-radius:32px;
+ display:grid;grid-template-columns:1.02fr 1fr;overflow:hidden;box-shadow:var(--shadow-sm)}
+.family-photo{position:relative;min-height:340px}
+.family-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.family-copy{padding:48px 52px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.sample-pill{align-self:flex-start;background:#fff;border:1.5px solid #f3c39a;color:#c2520d;font-weight:900;font-size:.76rem;
+ letter-spacing:.14em;text-transform:uppercase;padding:7px 15px;border-radius:999px;margin-bottom:20px}
+.quote-mark{font-family:"Fraunces",serif;font-size:4.4rem;line-height:.5;color:var(--orange);height:34px}
+.family-copy blockquote{margin:0;font-family:"Fraunces",serif;font-size:clamp(1.35rem,2.4vw,1.72rem);font-weight:600;
+ color:var(--navy);line-height:1.42;min-height:118px}
+.family-copy .sample-note{color:var(--muted);font-weight:700;font-size:.93rem;margin-top:18px;max-width:460px}
+.family-nav{display:flex;gap:12px;margin-top:28px}
+.family-nav button{width:46px;height:46px;border-radius:50%;border:1.5px solid #c3d9ec;background:#fff;color:var(--navy);
+ font-size:1.15rem;cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow-sm);transition:.18s}
+.family-nav button:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* ---------- pricing + faq ---------- */
+.plan-faq{padding:8px 0 78px}
+.plan-faq-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:56px;align-items:start}
+.plan-faq h2{font-size:clamp(1.85rem,3.2vw,2.45rem);margin-bottom:10px}
+.plan-faq .sub{color:var(--muted);font-weight:600;margin-bottom:30px}
+.price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.price-card{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:28px 22px 24px;text-align:center;
+ box-shadow:var(--shadow-sm);position:relative;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
+.price-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.price-card.popular{border:2px solid var(--orange);background:linear-gradient(180deg,#fff7f0,#fff);transform:translateY(-10px)}
+.price-card.popular:hover{transform:translateY(-15px)}
+.pop-tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--orange2),var(--orange));
+ color:#fff;font-weight:900;font-size:.78rem;padding:6px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 18px -6px rgba(242,106,27,.7)}
+.price-card .pic{height:40px;display:grid;place-items:center;margin-bottom:6px}
+.price-card .pic svg{width:38px;height:38px}
+.price-card h3{font-size:1.22rem;margin-bottom:12px}
+.price{font-family:"Fraunces",serif;font-size:2.15rem;font-weight:700;color:var(--navy);line-height:1}
+.price small{font-family:"Nunito",sans-serif;font-size:.88rem;font-weight:800;color:var(--muted)}
+.price-tba{color:#c2520d;font-weight:900;font-size:.82rem;margin:9px 0 18px}
+.price-card ul{list-style:none;margin:0 0 24px;padding:0;text-align:left;display:grid;gap:11px}
+.price-card li{display:flex;gap:9px;align-items:flex-start;font-weight:700;font-size:.93rem;color:#3d4f68;line-height:1.4}
+.price-card li .tick{color:var(--teal);font-weight:900;flex:none}
+.price-card .btn{margin-top:auto;min-height:48px;padding:11px 18px;width:100%;font-size:.95rem}
+.plan-note{color:var(--muted);font-weight:700;font-size:.9rem;margin-top:20px}
+.faq-list{display:grid;gap:13px}
+details{background:#fff;border:1.5px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow-sm)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:19px 22px;
+ font-weight:900;color:var(--navy);font-size:1rem;min-height:60px}
+summary::-webkit-details-marker{display:none}
+summary .chev{margin-left:auto;width:32px;height:32px;flex:none;border-radius:50%;background:var(--sky);color:var(--navy2);
+ display:grid;place-items:center;transition:transform .25s,background .25s,color .25s}
+details[open] summary .chev{transform:rotate(180deg);background:var(--orange);color:#fff}
+details .answer{padding:0 22px 21px;color:var(--muted);font-weight:600;line-height:1.68}
+details .answer b{color:var(--navy)}
+
+/* ---------- final cta ---------- */
+.final{position:relative;text-align:center;padding:104px 0 116px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(234,244,252,.05) 40%,rgba(255,255,255,.32)),
+ url(assets/final-cta.webp) center 58%/cover no-repeat #cfe7f8}
+.final .panel{display:inline-block;max-width:720px;background:rgba(255,255,255,.78);backdrop-filter:blur(7px);
+ border:1px solid rgba(255,255,255,.95);border-radius:34px;padding:46px 54px;box-shadow:var(--shadow)}
+.final h2{font-size:clamp(2.1rem,4.6vw,3.3rem);margin-bottom:16px}
+.final p{font-size:1.12rem;font-weight:700;color:#3d4f68;margin-bottom:32px}
+
+/* ---------- footer ---------- */
+footer{background:linear-gradient(180deg,#0d3358,#081f3a);color:#c9dcee;padding:64px 0 0;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.foot-grid{display:grid;grid-template-columns:1.25fr .8fr .8fr .8fr .8fr 1.25fr;gap:40px;padding-bottom:50px}
+.foot-brand .logo{color:#fff}
+.foot-brand p{margin-top:17px;font-weight:600;font-size:.95rem;max-width:270px;color:#a9c4dd}
+footer h4{color:#fff;font-size:.99rem;margin:4px 0 17px;font-weight:900}
+.foot-links{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.foot-links a{text-decoration:none;font-weight:700;font-size:.94rem;display:inline-block;padding:6px 0;color:#c9dcee}
+.foot-links a:hover{color:var(--orange2)}
+.updates p{font-weight:600;font-size:.92rem;color:#a9c4dd;margin-bottom:15px}
+.email-row{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow-sm)}
+.email-row input{flex:1;min-width:0;border:0;outline:0;padding:10px 16px;font:inherit;font-weight:700;color:var(--navy);background:transparent}
+.email-row button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:linear-gradient(180deg,var(--orange2),var(--orange));
+ color:#fff;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
+.email-note{font-size:.85rem;font-weight:700;color:#8fb0cc;margin-top:12px;min-height:20px}
+.socials{display:flex;gap:12px;margin-top:20px}
+.socials span{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+ display:grid;place-items:center;color:#fff}
+.socials svg{width:19px;height:19px}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.14);padding:24px 0 30px;display:flex;flex-wrap:wrap;gap:10px 30px;
+ justify-content:space-between;font-size:.9rem;font-weight:600;color:#8fb0cc}
+
+/* ---------- video modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:22px}
+.modal.open{display:flex}
+.modal-backdrop{position:absolute;inset:0;background:rgba(6,28,52,.78);backdrop-filter:blur(6px)}
+.modal-card{position:relative;width:min(920px,100%);background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 44px 90px -30px rgba(0,0,0,.7);
+ animation:pop .3s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;gap:16px;padding:20px 26px}
+.modal-head h3{font-size:1.5rem}
+.modal-head p{color:var(--muted);font-weight:700;font-size:.92rem;margin-top:2px}
+.modal-close{margin-left:auto;width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);
+ background:#fff;color:var(--navy);font-size:1.05rem;cursor:pointer;display:grid;place-items:center}
+.modal-close:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.modal video{width:100%;aspect-ratio:16/9;background:#06203a;object-fit:cover}
+.modal-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px 26px 24px}
+.modal-foot p{color:var(--muted);font-weight:700;font-size:.93rem;max-width:520px}
+body.modal-open{overflow:hidden}
+
+/* ---------- responsive ---------- */
+@media(max-width:1120px){
+ .nav-links{gap:22px}
+ .format-cards{grid-template-columns:repeat(3,1fr)}
+ .formats-grid{grid-template-columns:.7fr 1.6fr}
+ .foot-grid{grid-template-columns:1.3fr .8fr .8fr .8fr;row-gap:44px}
+ .updates{grid-column:span 2}
+ .cover{flex-basis:calc((100% - 60px)/4)}
+}
+@media(max-width:940px){
+ .nav-links,.nav-actions .btn-outline{display:none}
+ .burger{display:block}
+ .nav-actions{margin-left:auto}
+ .burger{margin-left:0}
+ .hero-grid{grid-template-columns:1fr;padding:42px 0 92px;gap:44px}
+ .hero-art img{height:min(480px,72vw);min-height:320px}
+ .formats-grid{grid-template-columns:1fr;gap:34px}
+ .formats .sub{max-width:560px}
+ .steps{grid-template-columns:1fr;gap:26px}
+ .step-arrow{transform:rotate(90deg);justify-self:center}
+ .family-band{grid-template-columns:1fr}
+ .family-photo{min-height:300px}
+ .plan-faq-grid{grid-template-columns:1fr;gap:58px}
+ .explore-all{position:static;display:inline-block;margin-top:14px}
+ .sec-head h2::before,.sec-head h2::after{width:38px}
+}
+@media(max-width:640px){
+ html{scroll-padding-top:80px}
+ .wrap{width:calc(100% - 36px)}
+ .logo{font-size:1.55rem}.logo svg{width:38px;height:30px}
+ .nav-actions .btn{min-height:43px;padding:9px 19px;font-size:.9rem}
+ .hero h1{font-size:2.5rem}
+ .hero-ctas .btn{flex:1 1 100%}
+ .trust span{max-width:none}
+ .carousel{padding:0 44px}
+ .cover{flex-basis:calc((100% - 20px)/2)}
+ .car-btn{width:42px;height:42px;top:36%}
+ .format-cards{grid-template-columns:repeat(2,1fr)}
+ .step{padding:26px 24px 24px 92px}
+ .family-copy{padding:38px 28px}
+ .family-copy blockquote{min-height:0}
+ .price-cards{grid-template-columns:1fr;max-width:400px}
+ .price-card.popular{transform:none}
+ .price-card.popular:hover{transform:translateY(-5px)}
+ .final{padding:76px 0 88px}
+ .final .panel{padding:38px 26px;border-radius:28px}
+ .foot-grid{grid-template-columns:1fr 1fr;gap:36px 26px}
+ .foot-brand{grid-column:span 2}
+ .updates{grid-column:span 2}
+ .modal{padding:12px}
+ .modal-head{padding:17px 20px}
+ .modal-foot{padding:17px 20px 20px}
+ .modal-foot .btn{width:100%}
+}
+@media(hover:none){.cover .watch{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ html{scroll-behavior:auto}
+ .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. HEADER -->
+<header id="siteHeader">
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top" aria-label="ekiddy home">
+      <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M24 7C19 2.5 11 1.5 3 3.5v28c8-2 16-1 21 3.5 5-4.5 13-5.5 21-3.5v-28c-8-2-16-1-21 3.5Z" fill="#0e9aa7"/><path d="M24 7C19 2.5 11 1.5 3 3.5v28c8-2 16-1 21 3.5V7Z" fill="#f26a1b"/><path d="M24 7v28" stroke="#fff" stroke-width="2.4"/><path d="M8 9.5c4-.8 8-.4 11.5 1.4M8 16c4-.8 8-.4 11.5 1.4M28.5 10.9C32 9.1 36 8.7 40 9.5M28.5 17.4C32 15.6 36 15.2 40 16" stroke="rgba(255,255,255,.85)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <span>ekiddy</span><sup>TM</sup>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#stories">Explore</a>
+      <a href="#stories">Stories</a>
+      <div class="drop" id="formatsDrop">
+        <button type="button" aria-haspopup="true" aria-expanded="false" id="formatsBtn">Formats <span aria-hidden="true">⌄</span></button>
+        <div class="drop-menu" role="menu">
+          <a href="#formats"><span class="dic">📖</span> AI Storybooks</a>
+          <a href="#formats"><span class="dic">🎬</span> Animated Movies</a>
+          <a href="#formats"><span class="dic">💥</span> Comic Books</a>
+          <a href="#formats"><span class="dic">🎵</span> Story Songs</a>
+          <a href="#formats"><span class="dic">🖼️</span> Picture Books</a>
+          <a href="#formats"><span class="dic">🚀</span> Creative Adventures</a>
+        </div>
+      </div>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-outline" href="https://ekiddy.com/">Sign In</a>
+      <a class="btn btn-orange" href="https://ekiddy.com/">Get Started</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <a href="#stories">Explore</a>
+    <a href="#stories">Stories</a>
+    <a href="#formats">Formats</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://ekiddy.com/">Sign In</a>
+    <a href="https://ekiddy.com/">Get Started →</a>
+  </nav>
+</header>
+
+<!-- 2. HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="spark">✦</span> AI-Powered Children&rsquo;s Storytelling</span>
+      <h1>Where Every Child Becomes the Hero of <span class="orange">Their Own Story.</span></h1>
+      <p class="lede">Create beautiful storybooks, animated movies, comics and more — personalized with your child&rsquo;s photo, name and imagination.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-orange" href="https://ekiddy.com/">Start Creating <span aria-hidden="true">→</span></a>
+        <button class="btn btn-outline" type="button" data-video="magical-kingdom" data-title="Magical Kingdom" data-desc="Watch a sample ekiddy animated scene — a child, a glowing castle, and the start of an adventure.">
+          <span class="play" aria-hidden="true">▶</span> Watch How It Works
+        </button>
+      </div>
+      <div class="trust">
+        <span><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5C10 3.8 6.8 3.3 3.5 4v14.5c3.3-.7 6.5-.2 8.5 1.5 2-1.7 5.2-2.2 8.5-1.5V4c-3.3-.7-6.5-.2-8.5 1.5Z"/><path d="M12 5.5V20"/></svg></span> Personalized for Your Child</span>
+        <span><span class="tic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9Z"/><circle cx="19.5" cy="4.5" r="1.6"/><circle cx="4.5" cy="19" r="1.3"/></svg></span> Multiple Creative Formats</span>
+        <span><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.6v5.2c0 4.6 3 8.3 7 10.2 4-1.9 7-5.6 7-10.2V5.6Z"/><path d="m9 11.6 2.1 2.1L15.4 9.4"/></svg></span> Safe &amp; Family Friendly</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="assets/hero-girl-fox.webp" alt="A young girl with aviator goggles reading a magical storybook beside a fox, with a fairytale castle and hot-air balloon behind them" fetchpriority="high">
+      <span class="hero-chip"><span class="dot"></span> Sample ekiddy artwork</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3. FEATURED STORYBOOKS -->
+<section class="stories" id="stories">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Featured Storybooks</h2>
+      <p>Discover magical adventures, personalized for your child.</p>
+      <a class="explore-all" href="https://ekiddy.com/">Explore All Stories →</a>
+    </div>
+    <div class="carousel reveal">
+      <button class="car-btn prev" id="carPrev" type="button" aria-label="Previous storybooks">‹</button>
+      <div class="car-viewport" id="carViewport">
+        <div class="car-track" id="carTrack">
+          <button class="cover" type="button" data-video="space-adventure" data-title="The Little Astronaut" data-desc="A sample space adventure scene. Tap play and watch your little astronaut explore a magical universe.">
+            <span class="book"><img src="assets/cover-astronaut.webp" alt="The Little Astronaut storybook cover — a child astronaut and robot friend on a colorful planet"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">The Little Astronaut</span>
+          </button>
+          <button class="cover" type="button" data-video="magical-kingdom" data-title="Princess Ava&rsquo;s Kingdom" data-desc="A sample magical kingdom scene with a glowing castle and friendly fantasy creatures.">
+            <span class="book"><img src="assets/cover-princess.webp" alt="Princess Ava's Kingdom storybook cover" loading="lazy"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">Princess Ava&rsquo;s Kingdom</span>
+          </button>
+          <button class="cover" type="button" data-video="dinosaur-world" data-title="Dino Adventure" data-desc="A sample dinosaur world scene — friendly dinosaurs in a beautiful prehistoric landscape.">
+            <span class="book"><img src="assets/cover-dino.webp" alt="Dino Adventure storybook cover" loading="lazy"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">Dino Adventure</span>
+          </button>
+          <button class="cover" type="button" data-video="superhero-adventure" data-title="Superhero Kai" data-desc="A sample superhero scene — cape on, city saved, in a fun family-friendly mission.">
+            <span class="book"><img src="assets/cover-superhero.webp" alt="Superhero Kai storybook cover" loading="lazy"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">Superhero Kai</span>
+          </button>
+          <button class="cover" type="button" data-video="underwater-adventure" data-title="Underwater Explorers" data-desc="A sample underwater scene with colorful fish, sea creatures and coral castles.">
+            <span class="book"><img src="assets/cover-underwater.webp" alt="Underwater Explorers storybook cover" loading="lazy"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">Underwater Explorers</span>
+          </button>
+          <button class="cover" type="button" data-video="magical-kingdom" data-title="The Enchanted Forest" data-desc="A sample magical scene — every enchanted forest adventure begins with one brave little hero.">
+            <span class="book"><img src="assets/cover-forest.webp" alt="The Enchanted Forest storybook cover" loading="lazy"><span class="watch">▶ Watch preview</span></span>
+            <span class="cap">The Enchanted Forest</span>
+          </button>
+        </div>
+      </div>
+      <button class="car-btn next" id="carNext" type="button" aria-label="Next storybooks">›</button>
+    </div>
+    <div class="car-dots" id="carDots" role="group" aria-label="Storybook pages"></div>
+    <p class="stories-note">Sample covers shown. Tap any cover to watch a real ekiddy adventure preview — your child&rsquo;s version stars your child.</p>
+  </div>
+</section>
+
+<!-- 4. CREATIVE FORMATS -->
+<section class="formats" id="formats">
+  <div class="wrap formats-grid">
+    <div class="reveal">
+      <h2>Create More Than Just Stories</h2>
+      <p class="sub">Explore a world of creative formats to bring your child&rsquo;s imagination to life.</p>
+    </div>
+    <div class="format-cards reveal">
+      <a class="format-card" href="https://ekiddy.com/">
+        <span class="fic"><svg viewBox="0 0 48 48"><path d="M24 11C20 7.6 13.6 6.6 7 8v29c6.6-1.4 13-.4 17 3 4-3.4 10.4-4.4 17-3V8c-6.6-1.4-13-.4-17 3Z" fill="#dceefb"/><path d="M24 11C20 7.6 13.6 6.6 7 8v29c6.6-1.4 13-.4 17 3V11Z" fill="#0e9aa7"/><path d="M24 11v29" stroke="#0b2e52" stroke-width="2"/><path d="M12 15c3.4-.6 6.6-.2 9.4 1.2M12 21.5c3.4-.6 6.6-.2 9.4 1.2M26.6 16.2c2.8-1.4 6-1.8 9.4-1.2M26.6 22.7c2.8-1.4 6-1.8 9.4-1.2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>
+        <b>AI Storybooks</b>
+      </a>
+      <a class="format-card" href="#stories" data-video="superhero-adventure" data-title="Animated Movies" data-desc="A sample ekiddy animated movie scene. Your child's movie stars your child as the hero.">
+        <span class="fic"><svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="26" rx="5" fill="#0b2e52"/><path d="M6 20l4.5-9.5c.5-1 1.7-1.5 2.8-1L42 15.6 40.6 20Z" fill="#f26a1b"/><path d="m14.5 11 3.4 7.2M23 12.6l3.4 7.2M31.5 14.2l3.4 7.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.5 23.5v11l9.5-5.5Z" fill="#fff"/></svg></span>
+        <b>Animated Movies</b>
+      </a>
+      <a class="format-card" href="https://ekiddy.com/">
+        <span class="fic"><svg viewBox="0 0 48 48"><path d="M24 3l4.6 8.6L38 7l-1.8 9.4L45 20l-8 5.4 5.4 8L33 32l1.8 9.4-8.6-4.6L24 45l-4.6-8.6L11 41l1.8-9.4L3.4 33.4l5.4-8L1 20l8.8-3.6L8 7l9.4 4.6Z" fill="#f5a623" transform="translate(1.5,1.5) scale(.94)"/><text x="24" y="30" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="12.5" fill="#c22e1f" transform="rotate(-7 24 24)">POW!</text></svg></span>
+        <b>Comic Books</b>
+      </a>
+      <a class="format-card" href="https://ekiddy.com/">
+        <span class="fic"><svg viewBox="0 0 48 48"><path d="M18 36V11l20-4.5V32" fill="none" stroke="#e0455a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15.5 38 11v6L18 21.5Z" fill="#e0455a"/><ellipse cx="13.5" cy="37" rx="6" ry="4.8" fill="#e0455a" transform="rotate(-16 13.5 37)"/><ellipse cx="33.5" cy="33" rx="6" ry="4.8" fill="#f26a1b" transform="rotate(-16 33.5 33)"/></svg></span>
+        <b>Story Songs</b>
+      </a>
+      <a class="format-card" href="https://ekiddy.com/">
+        <span class="fic"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="6" fill="#dceefb"/><circle cx="17.5" cy="17.5" r="4" fill="#f5a623"/><path d="M9 38 20 25l6.5 7L32 26l7 8v4a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2Z" fill="#0e9aa7"/><path d="M20 25l-3.4 4.2L20 31l2.2-2.6Z" fill="#fff" opacity=".75"/></svg></span>
+        <b>Picture Books</b>
+      </a>
+      <a class="format-card" href="https://ekiddy.com/">
+        <span class="fic"><svg viewBox="0 0 48 48"><path d="M24 4c6.5 4.6 10 11.6 10 19.5l4.5 7-7.5-1.6c-1.7 2.6-4.1 4.8-7 6.2-2.9-1.4-5.3-3.6-7-6.2L9.5 30.5l4.5-7C14 15.6 17.5 8.6 24 4Z" fill="#dceefb"/><path d="M24 4c6.5 4.6 10 11.6 10 19.5l4.5 7-7.5-1.6c-1.7 2.6-4.1 4.8-7 6.2V4Z" fill="#bcdcf5"/><circle cx="24" cy="19" r="5" fill="#fff" stroke="#f26a1b" stroke-width="2.6"/><path d="M19.5 37.5c.8 3 2.3 5.2 4.5 6.5 2.2-1.3 3.7-3.5 4.5-6.5-1.4.7-2.9 1-4.5 1s-3.1-.3-4.5-1Z" fill="#f26a1b"/></svg></span>
+        <b>Creative Adventures</b>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>How It Works</h2>
+      <p>Create a magical story in just three simple steps.</p>
+    </div>
+    <div class="steps reveal">
+      <article class="step">
+        <span class="num">1</span>
+        <span class="sic"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="6" fill="#dceefb"/><circle cx="17" cy="19" r="4" fill="#f5a623"/><path d="M8 36 19 24l6 6.5L31 24l9 9v3a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3Z" fill="#0e9aa7"/></svg></span>
+        <h3>Choose Your Experience</h3>
+        <p>Pick a story type like a book, video, comic or adventure.</p>
+      </article>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <article class="step">
+        <span class="num">2</span>
+        <span class="sic"><svg viewBox="0 0 48 48"><path d="M33.5 6.5a4.6 4.6 0 0 1 6.5 6.5L17 36l-8.5 2.5L11 30Z" fill="#f5a623"/><path d="m29 11 8 8M11 30l7 7" stroke="#c2520d" stroke-width="2.6" stroke-linecap="round"/><path d="m8.5 38.5 2.2-.7L10 35.6Z" fill="#0b2e52"/></svg></span>
+        <h3>Personalize Your Story</h3>
+        <p>Add your child&rsquo;s photo, name and details.</p>
+      </article>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <article class="step">
+        <span class="num">3</span>
+        <span class="sic"><svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="27" rx="6" fill="#dceefb" stroke="#0e9aa7" stroke-width="3"/><path d="M20.5 18.5v10l9-5Z" fill="#f26a1b"/><path d="M17 42h14" stroke="#0b2e52" stroke-width="3.4" stroke-linecap="round"/></svg></span>
+        <h3>Enjoy Your Creation</h3>
+        <p>Read, watch and share your magical story!</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. FAMILY STORY -->
+<section class="family" id="family">
+  <div class="wrap">
+    <div class="family-band reveal">
+      <div class="family-photo">
+        <img src="assets/family-reading.webp" alt="A family reading a picture book together on the couch" loading="lazy">
+      </div>
+      <div class="family-copy">
+        <span class="sample-pill">Sample family story</span>
+        <div class="quote-mark" aria-hidden="true">&ldquo;</div>
+        <blockquote id="sampleQuote">My son was so excited to see himself as the main character! It&rsquo;s a beautiful, creative experience for our family.</blockquote>
+        <p class="sample-note">Sample shown for illustration — not a customer review. Genuine parent stories will appear here once we have permission to feature them.</p>
+        <div class="family-nav">
+          <button type="button" id="quotePrev" aria-label="Previous sample family story">‹</button>
+          <button type="button" id="quoteNext" aria-label="Next sample family story">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. PRICING + 8. FAQ -->
+<section class="plan-faq" id="pricing">
+  <div class="wrap plan-faq-grid">
+    <div class="reveal">
+      <h2>Find Your Creative Plan</h2>
+      <p class="sub">Choose the plan that fits your family&rsquo;s storytelling needs.</p>
+      <div class="price-cards">
+        <article class="price-card">
+          <span class="pic"><svg viewBox="0 0 48 48"><path d="M24 11C20 7.6 13.6 6.6 7 8v29c6.6-1.4 13-.4 17 3 4-3.4 10.4-4.4 17-3V8c-6.6-1.4-13-.4-17 3Z" fill="#dceefb"/><path d="M24 11C20 7.6 13.6 6.6 7 8v29c6.6-1.4 13-.4 17 3V11Z" fill="#0e9aa7"/><path d="M24 11v29" stroke="#0b2e52" stroke-width="2"/></svg></span>
+          <h3>Starter</h3>
+          <p class="price">$— <small>/month</small></p>
+          <p class="price-tba">US pricing to be announced</p>
+          <ul>
+            <li><span class="tick">✓</span> Personalized storybooks</li>
+            <li><span class="tick">✓</span> Photo &amp; name personalization</li>
+            <li><span class="tick">✓</span> Read inside your ekiddy account</li>
+          </ul>
+          <a class="btn btn-outline" href="https://ekiddy.com/">Get Started</a>
+        </article>
+        <article class="price-card popular">
+          <span class="pop-tag">Most Popular</span>
+          <span class="pic"><svg viewBox="0 0 48 48"><circle cx="17" cy="16" r="6" fill="#f26a1b"/><circle cx="32" cy="16" r="6" fill="#f5a623"/><path d="M5 40c0-7 5.4-11 12-11s12 4 12 11Z" fill="#0e9aa7"/><path d="M27.5 30.2c6 .6 10.5 4.4 10.5 9.8H29c0-4-.6-7.3-1.5-9.8Z" fill="#0b7d8c"/><circle cx="24.5" cy="24" r="4.6" fill="#ffd9a8"/></svg></span>
+          <h3>Family</h3>
+          <p class="price">$— <small>/month</small></p>
+          <p class="price-tba">US pricing to be announced</p>
+          <ul>
+            <li><span class="tick">✓</span> Storybooks, movies &amp; comics</li>
+            <li><span class="tick">✓</span> Songs &amp; picture books</li>
+            <li><span class="tick">✓</span> Superhero &amp; career adventures</li>
+          </ul>
+          <a class="btn btn-orange" href="https://ekiddy.com/">Get Started</a>
+        </article>
+        <article class="price-card">
+          <span class="pic"><svg viewBox="0 0 48 48"><path d="M7 36 5 15l11 8 8-13 8 13 11-8-2 21Z" fill="#f5a623"/><path d="M7 36h34v5H7Z" fill="#f26a1b"/><circle cx="24" cy="29" r="3.4" fill="#fff"/><circle cx="13" cy="31" r="2.4" fill="#fff" opacity=".85"/><circle cx="35" cy="31" r="2.4" fill="#fff" opacity=".85"/></svg></span>
+          <h3>Creator</h3>
+          <p class="price">$— <small>/month</small></p>
+          <p class="price-tba">US pricing to be announced</p>
+          <ul>
+            <li><span class="tick">✓</span> Every creative format</li>
+            <li><span class="tick">✓</span> Adventures for every occasion</li>
+            <li><span class="tick">✓</span> New formats as they launch</li>
+          </ul>
+          <a class="btn btn-outline" href="https://ekiddy.com/">Get Started</a>
+        </article>
+      </div>
+      <p class="plan-note">Plan preview only: US plan names, included features and pricing are still to be confirmed and will appear on ekiddy.com. We would rather show honest placeholders than invented prices.</p>
+    </div>
+
+    <div class="reveal" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <p class="sub">Everything parents ask before the adventure begins.</p>
+      <div class="faq-list">
+        <details open>
+          <summary>How does EKIDDY work?<span class="chev">⌄</span></summary>
+          <p class="answer">Choose an experience — such as a <b>Superhero Storybook</b>, <b>Superhero Movie</b> or <b>Career Storybook</b> — add one photo of your child and their name, and ekiddy creates a personalized story starring your child, inside your ekiddy account.</p>
+        </details>
+        <details>
+          <summary>What can I create with EKIDDY?<span class="chev">⌄</span></summary>
+          <p class="answer">Personalized <b>storybooks and picture books</b>, <b>animated movies</b>, <b>comic books</b>, <b>story songs</b> and creative adventures — including superhero and dream-career stories built around your child.</p>
+        </details>
+        <details>
+          <summary>Can I use my child&rsquo;s photo?<span class="chev">⌄</span></summary>
+          <p class="answer">Yes — one photo and their name are all it takes to begin. For the best result: <b>one child</b>, face clearly visible, head-to-waist or full body, in good daylight. JPG, PNG or WebP, up to 15&nbsp;MB. Only upload a photo of your own child, or one you have a parent or guardian&rsquo;s permission to use.</p>
+        </details>
+        <details>
+          <summary>Is EKIDDY safe for children?<span class="chev">⌄</span></summary>
+          <p class="answer">Your child&rsquo;s photo is used to create their story <b>inside your ekiddy account</b>, and full details are confirmed on ekiddy.com before you create. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms &amp; Conditions</a> for how children&rsquo;s photos and parental consent are handled.</p>
+        </details>
+        <details>
+          <summary>How does pricing work?<span class="chev">⌄</span></summary>
+          <p class="answer">US pricing is <b>to be announced</b> — the plan cards above show honest placeholders until confirmed USD pricing is published on ekiddy.com. Sign In and Get Started take you to ekiddy.com, where you use your existing ekiddy username and password.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FINAL CTA -->
+<section class="final">
+  <div class="wrap reveal">
+    <div class="panel">
+      <h2>Every Great Adventure Starts With Imagination.</h2>
+      <p>Create personalized stories, movies and more with EKIDDY today.</p>
+      <a class="btn btn-orange" href="https://ekiddy.com/">Start Your Story Now <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top" aria-label="ekiddy home">
+          <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M24 7C19 2.5 11 1.5 3 3.5v28c8-2 16-1 21 3.5 5-4.5 13-5.5 21-3.5v-28c-8-2-16-1-21 3.5Z" fill="#0e9aa7"/><path d="M24 7C19 2.5 11 1.5 3 3.5v28c8-2 16-1 21 3.5V7Z" fill="#f26a1b"/><path d="M24 7v28" stroke="#fff" stroke-width="2.4"/><path d="M8 9.5c4-.8 8-.4 11.5 1.4M8 16c4-.8 8-.4 11.5 1.4M28.5 10.9C32 9.1 36 8.7 40 9.5M28.5 17.4C32 15.6 36 15.2 40 16" stroke="rgba(255,255,255,.85)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+          <span>ekiddy</span>
+        </a>
+        <p>Personalized storybooks, animated movies, comics and magical adventures where your child becomes the hero.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul class="foot-links">
+          <li><a href="#stories">All Stories</a></li>
+          <li><a href="#stories">Popular Books</a></li>
+          <li><a href="https://ekiddy.com/">New Releases</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Formats</h4>
+        <ul class="foot-links">
+          <li><a href="#stories">Storybooks</a></li>
+          <li><a href="#stories" data-video="magical-kingdom" data-title="Animated Movies" data-desc="A sample ekiddy animated movie scene — a child, a glowing castle, and the start of an adventure.">Animated Movies</a></li>
+          <li><a href="#formats">Comics</a></li>
+          <li><a href="#formats">Songs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul class="foot-links">
+          <li><a href="#top">About Us</a></li>
+          <li><a href="https://ekiddy.com/">Contact Us</a></li>
+          <li><a href="#faq">Help Center</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul class="foot-links">
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="privacy.html">Children&rsquo;s Privacy</a></li>
+        </ul>
+      </div>
+      <div class="updates">
+        <h4>Get EKIDDY Updates</h4>
+        <p>New adventures, formats and US launch news — straight to your inbox.</p>
+        <form class="email-row" id="updatesForm">
+          <input type="email" id="updatesEmail" placeholder="Enter your email" aria-label="Email address" autocomplete="email">
+          <button type="submit" aria-label="Get updates">→</button>
+        </form>
+        <p class="email-note" id="updatesNote">Email updates are coming soon.</p>
+        <div class="socials" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.5 12 5.5 12 5.5s-6 0-7.9.6A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.6 7.9.6 7.9.6s6 0 7.9-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 22.4 12 31 31 0 0 0 22 8.2ZM9.8 15.3V8.7L15.7 12Z"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 21v-7h2.6l.4-3.2h-3V8.6c0-.9.3-1.6 1.7-1.6h1.4V4.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.7H8.8V14h2.6v7Z"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 EKIDDY. All rights reserved.</span>
+      <span>Sample covers and artwork shown. US pricing to be announced.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- VIDEO MODAL -->
+<div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">Magical Kingdom</h3>
+        <p id="modalDesc">Sample ekiddy adventure preview.</p>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close video">✕</button>
+    </div>
+    <video id="modalVideo" controls playsinline preload="metadata" aria-label="Sample ekiddy adventure video"></video>
+    <div class="modal-foot">
+      <p>Sample scene with a sample hero. Your child&rsquo;s story stars your child — created from their photo and name.</p>
+      <a class="btn btn-orange" href="https://ekiddy.com/">Start Creating →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* header shadow */
+  var header=document.getElementById("siteHeader");
+  window.addEventListener("scroll",function(){
+    header.classList.toggle("scrolled",window.scrollY>16);
+  },{passive:true});
+
+  /* mobile menu */
+  var burger=document.getElementById("burger"),menu=document.getElementById("mobileMenu");
+  burger.addEventListener("click",function(){
+    var open=menu.classList.toggle("open");
+    burger.setAttribute("aria-expanded",open?"true":"false");
+    burger.textContent=open?"✕":"☰";
+  });
+  menu.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click",function(){
+      menu.classList.remove("open");burger.textContent="☰";burger.setAttribute("aria-expanded","false");
+    });
+  });
+
+  /* formats dropdown (click support; hover/focus handled in CSS) */
+  var drop=document.getElementById("formatsDrop"),dropBtn=document.getElementById("formatsBtn");
+  dropBtn.addEventListener("click",function(e){
+    e.stopPropagation();
+    var open=drop.classList.toggle("open");
+    dropBtn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  document.addEventListener("click",function(){
+    drop.classList.remove("open");dropBtn.setAttribute("aria-expanded","false");
+  });
+
+  /* reveal on scroll */
+  var revealEls=document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window&&!reduced){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}
+      });
+    },{threshold:.12});
+    revealEls.forEach(function(el){io.observe(el);});
+  }else{
+    revealEls.forEach(function(el){el.classList.add("in");});
+  }
+
+  /* storybook carousel */
+  var viewport=document.getElementById("carViewport"),track=document.getElementById("carTrack"),
+      prev=document.getElementById("carPrev"),next=document.getElementById("carNext"),
+      dotsBox=document.getElementById("carDots"),page=0;
+  function perView(){
+    var w=window.innerWidth;
+    if(w<=640)return 2;
+    if(w<=1120)return 4;
+    return 6;
+  }
+  function pageCount(){
+    return Math.max(1,Math.ceil(track.children.length/perView()));
+  }
+  function renderDots(){
+    dotsBox.innerHTML="";
+    var n=pageCount();
+    if(n<2){dotsBox.style.display="none";return;}
+    dotsBox.style.display="flex";
+    for(var i=0;i<n;i++){
+      (function(i){
+        var d=document.createElement("button");
+        d.type="button";
+        d.className=i===page?"on":"";
+        d.setAttribute("aria-label","Go to storybook page "+(i+1));
+        d.addEventListener("click",function(){goTo(i);});
+        dotsBox.appendChild(d);
+      })(i);
+    }
+  }
+  function syncButtons(){
+    var max=viewport.scrollWidth-viewport.clientWidth;
+    prev.disabled=viewport.scrollLeft<=4;
+    next.disabled=viewport.scrollLeft>=max-4;
+    renderDots();
+  }
+  function goTo(p){
+    page=Math.min(Math.max(p,0),pageCount()-1);
+    viewport.scrollTo({left:page*(viewport.clientWidth+20),behavior:reduced?"auto":"smooth"});
+    setTimeout(syncButtons,reduced?30:480);
+    renderDots();
+  }
+  prev.addEventListener("click",function(){goTo(page-1);});
+  next.addEventListener("click",function(){goTo(page+1);});
+  var scrollTick=null;
+  viewport.addEventListener("scroll",function(){
+    if(scrollTick)return;
+    scrollTick=setTimeout(function(){
+      scrollTick=null;
+      page=Math.round(viewport.scrollLeft/(viewport.clientWidth+20));
+      page=Math.min(Math.max(page,0),pageCount()-1);
+      syncButtons();
+    },90);
+  },{passive:true});
+  window.addEventListener("resize",function(){syncButtons();});
+  syncButtons();
+
+  /* sample family stories */
+  var quotes=[
+    "My son was so excited to see himself as the main character! It\u2019s a beautiful, creative experience for our family.",
+    "Bedtime turned into adventure time \u2014 she asks for her story every single night, and she\u2019s the hero of every page.",
+    "We made a superhero movie for his birthday. Watching his face when the cape appeared is a moment we\u2019ll keep forever."
+  ],qi=0,quoteEl=document.getElementById("sampleQuote");
+  function showQuote(i){
+    qi=(i+quotes.length)%quotes.length;
+    quoteEl.style.opacity="0";
+    setTimeout(function(){
+      quoteEl.textContent=quotes[qi];
+      quoteEl.style.transition="opacity .35s ease";
+      quoteEl.style.opacity="1";
+    },reduced?0:180);
+  }
+  document.getElementById("quotePrev").addEventListener("click",function(){showQuote(qi-1);});
+  document.getElementById("quoteNext").addEventListener("click",function(){showQuote(qi+1);});
+
+  /* FAQ: one open at a time */
+  var faqs=document.querySelectorAll(".faq-list details");
+  faqs.forEach(function(d){
+    d.addEventListener("toggle",function(){
+      if(d.open){
+        faqs.forEach(function(o){if(o!==d)o.open=false;});
+      }
+    });
+  });
+
+  /* email updates (front-end only, honest note) */
+  document.getElementById("updatesForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var note=document.getElementById("updatesNote"),
+        email=document.getElementById("updatesEmail").value.trim();
+    if(email&&email.indexOf("@")>0){
+      note.textContent="Thanks for your interest \u2014 email updates are coming soon, so nothing was saved yet. Check back at launch!";
+    }else{
+      note.textContent="Email updates are coming soon \u2014 please check back at launch.";
+    }
+  });
+
+  /* video modal */
+  var modal=document.getElementById("videoModal"),mVideo=document.getElementById("modalVideo"),
+      mTitle=document.getElementById("modalTitle"),mDesc=document.getElementById("modalDesc"),
+      mClose=document.getElementById("modalClose"),lastFocus=null;
+  function openVideo(file,title,desc){
+    lastFocus=document.activeElement;
+    mTitle.textContent=title;
+    mDesc.textContent=desc;
+    mVideo.poster="assets/posters/"+file+".webp";
+    mVideo.src="assets/videos/"+file+".mp4";
+    modal.hidden=false;
+    requestAnimationFrame(function(){modal.classList.add("open");});
+    document.body.classList.add("modal-open");
+    var p=mVideo.play();if(p&&p.catch)p.catch(function(){});
+    mClose.focus();
+  }
+  function closeVideo(){
+    mVideo.pause();
+    mVideo.removeAttribute("src");
+    mVideo.load();
+    modal.classList.remove("open");
+    modal.hidden=true;
+    document.body.classList.remove("modal-open");
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  document.querySelectorAll("[data-video]").forEach(function(el){
+    el.addEventListener("click",function(e){
+      e.preventDefault();
+      openVideo(el.getAttribute("data-video"),
+                el.getAttribute("data-title")||"Sample adventure",
+                el.getAttribute("data-desc")||"Sample ekiddy adventure preview.");
+    });
+  });
+  mClose.addEventListener("click",closeVideo);
+  document.getElementById("modalBackdrop").addEventListener("click",closeVideo);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&modal.classList.contains("open"))closeVideo();
+  });
+})();
+</script>
+</body>
+</html>
